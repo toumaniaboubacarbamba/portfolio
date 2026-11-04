@@ -1,26 +1,66 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #f4f6f1; /* brume */
+  --surface: #e6eae2; /* pierre */
+  --foreground: #14241c; /* forêt */
+  --muted: #4d6156;
+  --primary: #2f6b4f; /* vert montagne */
+  --warm: #c2713a; /* latérite, à utiliser très peu */
+  --ridge-far: #dbe5d9;
+  --ridge-mid: #aac4b1;
+  --ridge-near: #2f6b4f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0e1a14;
+    --surface: #15251c;
+    --foreground: #e8eee6;
+    --muted: #9bb0a2;
+    --primary: #8db596;
+    --warm: #d98a52;
+    --ridge-far: #14261c;
+    --ridge-mid: #1b3527;
+    --ridge-near: #234a36;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-warm: var(--warm);
+  --color-ridge-far: var(--ridge-far);
+  --color-ridge-mid: var(--ridge-mid);
+  --color-ridge-near: var(--ridge-near);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-rise {
+  animation: rise 0.7s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
+  }
 }
