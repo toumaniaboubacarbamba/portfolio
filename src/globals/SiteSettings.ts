@@ -86,6 +86,27 @@ export const SiteSettings: GlobalConfig = {
             { name: 'linkedin', type: 'text', label: 'LinkedIn' },
           ],
         },
+        {
+          label: 'Partage',
+          fields: [
+            {
+              name: 'seoTitle',
+              type: 'text',
+              label: 'Titre (onglet et aperçu)',
+              admin: {
+                description:
+                  'Idéalement moins de 60 caractères. Ex : Toumani — Développeur Backend & Mobile',
+              },
+            },
+            {
+              name: 'seoDescription',
+              type: 'textarea',
+              maxLength: 160,
+              label: 'Description (aperçu et Google)',
+              admin: { description: '160 caractères maximum, une ou deux phrases.' },
+            },
+          ],
+        },
       ],
     },
   ],

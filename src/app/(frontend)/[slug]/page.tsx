@@ -29,9 +29,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const project = await getProject(slug)
   if (!project) return {}
+
+  const cover = mediaOf(project.cover)
+  const title = `${project.name} — Toumani`
+
   return {
-    title: `${project.name} — Toumani`,
+    title,
     description: project.summary,
+    openGraph: {
+      title,
+      description: project.summary,
+      images: cover?.url ? [cover.url] : undefined,
+    },
   }
 }
 

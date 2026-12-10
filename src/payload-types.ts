@@ -484,6 +484,14 @@ export interface SiteSetting {
   cv?: (string | null) | Media;
   github?: string | null;
   linkedin?: string | null;
+  /**
+   * Idéalement moins de 60 caractères. Ex : Toumani — Développeur Backend & Mobile
+   */
+  seoTitle?: string | null;
+  /**
+   * 160 caractères maximum, une ou deux phrases.
+   */
+  seoDescription?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -506,6 +514,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   cv?: T;
   github?: T;
   linkedin?: T;
+  seoTitle?: T;
+  seoDescription?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
