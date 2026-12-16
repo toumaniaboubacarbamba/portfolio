@@ -24,6 +24,7 @@ export const Experiences: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true, label: 'Intitulé' },
     { name: 'organization', type: 'text', required: true, label: 'Établissement / entreprise' },
+    { name: 'current', type: 'checkbox', defaultValue: false, label: 'En cours' },
     {
       name: 'kind',
       type: 'select',

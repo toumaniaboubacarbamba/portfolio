@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
@@ -93,7 +94,17 @@ export default async function ProjectPage({ params }: Props) {
           )}
         </div>
 
-        {cover?.url && <img className="detail-cover" src={cover.url} alt={project.name} />}
+        {cover?.url && (
+          <Image
+            className="detail-cover"
+            src={cover.url}
+            alt={project.name}
+            width={cover.width ?? 1400}
+            height={cover.height ?? 800}
+            sizes="(max-width: 800px) 100vw, 760px"
+            priority
+          />
+        )}
 
         {project.content && (
           <div className="prose">
@@ -108,7 +119,13 @@ export default async function ProjectPage({ params }: Props) {
               if (!img?.url) return null
               return (
                 <figure key={g.id}>
-                  <img src={img.url} alt={g.caption ?? project.name} loading="lazy" />
+                  <Image
+                    src={img.url}
+                    alt={g.caption ?? project.name}
+                    width={img.width ?? 1200}
+                    height={img.height ?? 800}
+                    sizes="(max-width: 800px) 100vw, 360px"
+                  />
                   {g.caption && <figcaption className="mono muted">{g.caption}</figcaption>}
                 </figure>
               )

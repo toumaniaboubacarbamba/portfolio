@@ -35,6 +35,14 @@ export const SiteSettings: GlobalConfig = {
             { name: 'heroSubtitle', type: 'textarea', label: 'Sous-titre' },
             { name: 'stack', type: 'text', hasMany: true, label: 'Stack affichée' },
             {
+              name: 'about',
+              type: 'textarea',
+              label: 'Présentation (sous le hero)',
+              admin: {
+                description: '2 à 4 phrases : qui tu es, ce que tu fais, ce que tu cherches.',
+              },
+            },
+            {
               name: 'available',
               type: 'checkbox',
               defaultValue: true,
@@ -81,6 +89,12 @@ export const SiteSettings: GlobalConfig = {
             },
             { name: 'summitText', type: 'textarea', label: 'Texte' },
             { name: 'contactEmail', type: 'email', required: true, label: 'Email de contact' },
+            {
+              name: 'whatsapp',
+              type: 'text',
+              label: 'Numéro WhatsApp',
+              admin: { description: 'Format international, sans + ni espaces. Ex : 225XXXXXXXXXX' },
+            },
             { name: 'cv', type: 'upload', relationTo: 'media', label: 'CV (PDF)' },
             { name: 'github', type: 'text', label: 'GitHub' },
             { name: 'linkedin', type: 'text', label: 'LinkedIn' },

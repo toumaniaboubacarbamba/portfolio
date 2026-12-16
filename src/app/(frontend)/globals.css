@@ -5,8 +5,9 @@
   --text: #14231b;
   --text-muted: #5b6b60;
   --primary: #1f4d3a;
-  --primary-soft: #4e8b63;
+  --primary-soft: #2f6b49;
   --accent: #e8884a;
+  --link: #9a4a17;
   --border: #d3cfc2;
   --ridge: #a9bdb0;
   --ridge-far: #cfd9d0;
@@ -24,6 +25,7 @@
   --primary: #6fb38a;
   --primary-soft: #9fd3b3;
   --accent: #f2c46d;
+  --link: #f2c46d;
   --border: #1f2c46;
   --ridge: #16233a;
   --ridge-far: #101a2d;
@@ -141,7 +143,7 @@ h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
   .altnav { top: auto; bottom: 1rem; left: 50%; transform: translateX(-50%); flex-direction: row; align-items: center; background: var(--surface); border: 1px solid var(--border); padding: 0.5rem 1rem; border-radius: 999px; }
   .altnav ol { flex-direction: row; gap: 1rem; padding: 0; }
   .altnav ol::before, .altnav a::before, .altnav small { display: none; }
-    .altnav a { font-size: 0.7rem; white-space: nowrap; }
+  .altnav a { font-size: 0.7rem; white-space: nowrap; }
   .altnav-reading { display: none; }
 }
 
@@ -291,3 +293,46 @@ h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
 /* --- Parallaxe des crêtes --- */
 .ridge-far { transform: translate3d(0, calc(var(--py, 0) * 0.12px), 0); }
 .ridge-near { transform: translate3d(0, calc(var(--py, 0) * 0.04px), 0); }
+
+.period { display: block; }
+.period::first-letter { text-transform: uppercase; }
+.badge-current {
+  margin-left: 0.6rem; padding: 0.1rem 0.55rem; border-radius: 999px;
+  font-size: 0.7rem; vertical-align: middle;
+  background: var(--accent); color: #14231b;
+}
+
+.intro { min-height: auto; padding-top: 4rem; padding-bottom: 4rem; }
+.about { max-width: 640px; font-size: 1.1rem; }
+.intro .tags { margin-top: 1.5rem; }
+
+/* Thème par défaut selon le système, appliqué dès le premier affichage */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0b1220;
+    --surface: #121b2e;
+    --text: #e6ecf5;
+    --text-muted: #8fa0b8;
+    --primary: #6fb38a;
+    --primary-soft: #9fd3b3;
+    --accent: #f2c46d;
+    --link: #f2c46d;
+    --border: #1f2c46;
+    --ridge: #16233a;
+    --ridge-far: #101a2d;
+    --rain: rgba(170, 200, 230, 0.55);
+    --dust: rgba(200, 160, 110, 0.45);
+    --haze: linear-gradient(180deg, rgba(120, 90, 60, 0.18), rgba(120, 90, 60, 0.05));
+    --sky: linear-gradient(180deg, #05080f 0%, #0b1220 50%, #14213a 100%);
+  }
+  :root:not([data-theme]) .sky-night { opacity: 1; }
+  :root:not([data-theme]) .sky-day { opacity: 0; }
+  :root:not([data-theme]) .sun { transform: translateY(90vh); }
+  :root:not([data-theme]) .moon { transform: translateY(0); }
+}
+.card-cover { width: 100%; height: auto; border-radius: 10px; margin-bottom: 0.75rem; }
+.detail-cover, .gallery img { height: auto; }
+
+.stage-tag, .altnav-reading, .more, .prose a, .card a { color: var(--link); }
+.back:hover { color: var(--link); }
+.card a:hover { text-decoration: underline; }

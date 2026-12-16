@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Media } from '@/payload-types'
+import Image from 'next/image'
 
 import { AltitudeNav } from '@/components/AltitudeNav'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -13,11 +14,20 @@ import { Parallax } from '@/components/Parallax'
 
 const mediaUrl = (m: unknown) => (m && typeof m === 'object' ? ((m as Media).url ?? null) : null)
 
+const mediaOf = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
+
 const KIND_LABEL: Record<string, string> = {
   formation: 'Formation',
   stage: 'Stage',
   certification: 'Certification',
   experience: 'Expérience',
+}
+
+const waLink = (n?: string | null) => {
+  const digits = (n ?? '').replace(/\D/g, '')
+  if (!digits) return null
+  const text = encodeURIComponent('Bonjour Toumani, je vous contacte depuis votre portfolio.')
+  return `https://wa.me/${digits}?text=${text}`
 }
 
 export default async function Home() {
@@ -41,6 +51,7 @@ export default async function Home() {
   ])
 
   const cvUrl = mediaUrl(settings.cv)
+  const wa = waLink(settings.whatsapp)
 
   return (
     <main>
@@ -63,6 +74,7 @@ export default async function Home() {
               {settings.heroSubtitle}
             </p>
           )}
+
           {settings.available && (
             <div className="availability mono">
               <span className="dot" />
@@ -74,23 +86,37 @@ export default async function Home() {
             <a className="btn" href={`mailto:${settings.contactEmail}`}>
               Me contacter
             </a>
+            {wa && (
+              <a className="btn ghost" href={wa} target="_blank" rel="noreferrer">
+                WhatsApp
+              </a>
+            )}
             {cvUrl && (
               <a className="btn ghost" href={cvUrl}>
                 Télécharger le CV
               </a>
             )}
           </div>
-          <div className="tags" style={{ marginTop: '2rem' }}>
-            {(settings.stack ?? []).map((s) => (
-              <span key={s} className="mono">
-                {s}
-              </span>
-            ))}
-          </div>
-          <SocialLinks github={settings.github} linkedin={settings.linkedin} />
         </div>
         <Ridge far />
         <Ridge />
+      </section>
+
+      {/* PRÉSENTATION & STACK (fait partie du camp de base) */}
+      <section className="stage intro">
+        <div className="stage-inner">
+          <span className="stage-tag mono">PRÉSENTATION & STACK</span>
+          {settings.about && <p className="about">{settings.about}</p>}
+          {(settings.stack ?? []).length > 0 && (
+            <div className="tags">
+              {(settings.stack ?? []).map((s) => (
+                <span key={s} className="mono">
+                  {s}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* PARCOURS */}
@@ -101,8 +127,11 @@ export default async function Home() {
           <ol className="timeline">
             {experiences.docs.map((e) => (
               <li key={e.id} className="timeline-item">
-                {e.period && <span className="mono muted">{e.period}</span>}
-                <h3>{e.title}</h3>
+                {e.period && <span className="mono muted period">{e.period}</span>}
+                <h3>
+                  {e.title}
+                  {e.current && <span className="badge-current mono">En cours</span>}
+                </h3>
                 <p className="mono org">
                   {e.organization}
                   {e.location ? ` · ${e.location}` : ''}
@@ -122,15 +151,17 @@ export default async function Home() {
           <h2>{settings.wallTitle}</h2>
           <div className="cards">
             {projects.docs.map((p) => {
-              const cover = mediaUrl(p.cover)
+              const cover = mediaOf(p.cover)
               return (
                 <article key={p.id} className="card">
-                  {cover && (
-                    <img
-                      src={cover}
+                  {cover?.url && (
+                    <Image
+                      src={cover.url}
                       alt={p.name}
-                      loading="lazy"
-                      style={{ width: '100%', borderRadius: 10, marginBottom: '0.75rem' }}
+                      width={cover.width ?? 1200}
+                      height={cover.height ?? 675}
+                      sizes="(max-width: 700px) 100vw, 320px"
+                      className="card-cover"
                     />
                   )}
                   {p.altitude && <span className="mono muted">▲ {p.altitude}</span>}
@@ -152,12 +183,22 @@ export default async function Home() {
 
                   <div style={{ marginTop: '1rem', display: 'flex', gap: '1rem' }} className="mono">
                     {p.repoUrl && (
-                      <a href={p.repoUrl} target="_blank" rel="noreferrer">
+                      <a
+                        href={p.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`GitHub de ${p.name}`}
+                      >
                         GitHub
                       </a>
                     )}
                     {p.liveUrl && (
-                      <a href={p.liveUrl} target="_blank" rel="noreferrer">
+                      <a
+                        href={p.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Démo de ${p.name}`}
+                      >
                         Démo
                       </a>
                     )}

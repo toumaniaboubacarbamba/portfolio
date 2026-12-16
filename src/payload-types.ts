@@ -239,6 +239,7 @@ export interface Experience {
   id: string;
   title: string;
   organization: string;
+  current?: boolean | null;
   kind: 'formation' | 'stage' | 'certification' | 'experience';
   /**
    * Ex : Juin – Déc. 2025
@@ -415,6 +416,7 @@ export interface ProjectsSelect<T extends boolean = true> {
 export interface ExperiencesSelect<T extends boolean = true> {
   title?: T;
   organization?: T;
+  current?: T;
   kind?: T;
   period?: T;
   location?: T;
@@ -474,6 +476,10 @@ export interface SiteSetting {
   heroTitle: string;
   heroSubtitle?: string | null;
   stack?: string[] | null;
+  /**
+   * 2 à 4 phrases : qui tu es, ce que tu fais, ce que tu cherches.
+   */
+  about?: string | null;
   available?: boolean | null;
   availabilityText?: string | null;
   weather?: ('rain' | 'harmattan' | 'none') | null;
@@ -481,6 +487,10 @@ export interface SiteSetting {
   summitTitle?: string | null;
   summitText?: string | null;
   contactEmail: string;
+  /**
+   * Format international, sans + ni espaces. Ex : 225XXXXXXXXXX
+   */
+  whatsapp?: string | null;
   cv?: (string | null) | Media;
   github?: string | null;
   linkedin?: string | null;
@@ -504,6 +514,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   heroTitle?: T;
   heroSubtitle?: T;
   stack?: T;
+  about?: T;
   available?: T;
   availabilityText?: T;
   weather?: T;
@@ -511,6 +522,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   summitTitle?: T;
   summitText?: T;
   contactEmail?: T;
+  whatsapp?: T;
   cv?: T;
   github?: T;
   linkedin?: T;
