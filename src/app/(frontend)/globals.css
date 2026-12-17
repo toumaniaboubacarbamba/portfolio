@@ -189,14 +189,23 @@ h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
   border: 1px solid var(--border); border-radius: 999px;
 }
 .availability .dot {
-  width: 8px; height: 8px; border-radius: 50%;
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: #3fb97a;
-  box-shadow: 0 0 0 0 rgba(63, 185, 122, 0.6);
-  animation: pulse 2s infinite;
 }
-@keyframes pulse {
-  70% { box-shadow: 0 0 0 8px rgba(63, 185, 122, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(63, 185, 122, 0); }
+.availability .dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(63, 185, 122, 0.6);
+  animation: ping 2s infinite;
+}
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.6; }
+  70%, 100% { transform: scale(3); opacity: 0; }
 }
 
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
@@ -261,7 +270,6 @@ h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
     radial-gradient(1px 1px at 35% 62%, #fff, transparent),
     radial-gradient(1.5px 1.5px at 70% 58%, #fff, transparent),
     linear-gradient(180deg, #05080f 0%, #0b1220 50%, #14213a 100%);
-  animation: twinkle 4s ease-in-out infinite alternate;
 }
 :root[data-theme="day"] .sky-night,
 :root:not([data-theme]) .sky-night { opacity: 0; }
@@ -336,3 +344,4 @@ h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
 .stage-tag, .altnav-reading, .more, .prose a, .card a { color: var(--link); }
 .back:hover { color: var(--link); }
 .card a:hover { text-decoration: underline; }
+.preload *, .preload *::before, .preload *::after { transition: none !important; }

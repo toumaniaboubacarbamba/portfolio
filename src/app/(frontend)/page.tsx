@@ -176,7 +176,11 @@ export default async function Home() {
                   </div>
 
                   {p.slug && (
-                    <Link className="more mono" href={`/projets/${p.slug}`}>
+                    <Link
+                      className="more mono"
+                      href={`/projets/${p.slug}`}
+                      aria-label={`Voir le détail du projet ${p.name}`}
+                    >
                       Voir le détail →
                     </Link>
                   )}

@@ -33,7 +33,8 @@ export function Weather({ mode = 'rain' }: { mode?: Mode }) {
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
 
     // --- Pluie : traits fins qui tombent en biais ---
-    const drops = Array.from({ length: Math.min(160, Math.floor(innerWidth / 8)) }, () => ({
+    const rainCount = Math.min(90, Math.floor(innerWidth / 10))
+    const drops = Array.from({ length: rainCount }, () => ({
       x: Math.random() * (w + 100),
       y: Math.random() * h,
       len: Math.random() * 12 + 10,
@@ -41,7 +42,8 @@ export function Weather({ mode = 'rain' }: { mode?: Mode }) {
     }))
 
     // --- Harmattan : poussière en suspension qui dérive ---
-    const dust = Array.from({ length: Math.min(110, Math.floor(innerWidth / 10)) }, () => ({
+    const dustCount = Math.min(60, Math.floor(innerWidth / 14))
+    const dust = Array.from({ length: dustCount }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
       r: Math.random() * 1.6 + 0.5,
@@ -50,7 +52,11 @@ export function Weather({ mode = 'rain' }: { mode?: Mode }) {
       alpha: Math.random() * 0.5 + 0.3,
     }))
 
+    let last = 0
     const tick = (t: number) => {
+      raf = requestAnimationFrame(tick)
+      if (t - last < 33) return
+      last = t
       ctx.clearRect(0, 0, w, h)
 
       if (mode === 'rain') {
@@ -84,8 +90,6 @@ export function Weather({ mode = 'rain' }: { mode?: Mode }) {
         }
         ctx.globalAlpha = 1
       }
-
-      raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
 

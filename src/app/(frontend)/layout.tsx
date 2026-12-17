@@ -4,6 +4,7 @@ import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { PreloadGate } from '@/components/PreloadGate'
 
 const grotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-grotesk' })
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
@@ -44,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='day'}})()`
+const themeScript = `(function(){var d=document.documentElement;d.classList.add('preload');try{var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day'}d.dataset.theme=t}catch(e){d.dataset.theme='day'}})()`
 
 export default function FrontendLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -59,6 +60,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: themeScript }}
         />
+        <PreloadGate />
         {children}
       </body>
     </html>
