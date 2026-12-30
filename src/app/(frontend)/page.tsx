@@ -1,20 +1,18 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import type { Media } from '@/payload-types'
 import Image from 'next/image'
+import Link from 'next/link'
 
 import { AltitudeNav } from '@/components/AltitudeNav'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Weather } from '@/components/Weather'
 import { Ridge } from '@/components/Ridge'
 import { SocialLinks } from '@/components/SocialLinks'
-import Link from 'next/link'
 import { Sky } from '@/components/Sky'
 import { Parallax } from '@/components/Parallax'
-
-const mediaUrl = (m: unknown) => (m && typeof m === 'object' ? ((m as Media).url ?? null) : null)
-
-const mediaOf = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
+import { CopyEmailButton } from '@/components/CopyEmailButton'
+import { mediaOf, mediaUrl } from '@/lib/media'
+import { getSiteSettings, siteUrl } from '@/lib/site'
 
 const KIND_LABEL: Record<string, string> = {
   formation: 'Formation',
@@ -34,7 +32,7 @@ export default async function Home() {
   const payload = await getPayload({ config })
 
   const [settings, projects, experiences] = await Promise.all([
-    payload.findGlobal({ slug: 'site-settings' }),
+    getSiteSettings(),
     payload.find({
       collection: 'projects',
       where: { published: { equals: true } },
@@ -47,14 +45,33 @@ export default async function Home() {
       where: { published: { equals: true } },
       sort: 'order',
       limit: 50,
+      depth: 0,
     }),
   ])
 
   const cvUrl = mediaUrl(settings.cv)
   const wa = waLink(settings.whatsapp)
+  const sameAs = [settings.github, settings.linkedin].filter(Boolean)
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Toumani',
+    jobTitle: 'Développeur Backend & Mobile',
+    url: siteUrl,
+    ...(settings.seoDescription || settings.about
+      ? { description: settings.seoDescription || settings.about }
+      : {}),
+    ...(settings.contactEmail ? { email: `mailto:${settings.contactEmail}` } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  }
 
   return (
-    <main>
+    <main id="main-content">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
       <Parallax />
       <Weather mode={settings.weather ?? 'rain'} />
       <ThemeToggle />
@@ -83,16 +100,21 @@ export default async function Home() {
           )}
 
           <div className="hero-actions">
-            <a className="btn" href={`mailto:${settings.contactEmail}`}>
-              Me contacter
-            </a>
+            {settings.contactEmail && (
+              <>
+                <a className="btn" href={`mailto:${settings.contactEmail}`}>
+                  Me contacter
+                </a>
+                <CopyEmailButton email={settings.contactEmail} />
+              </>
+            )}
             {wa && (
               <a className="btn ghost" href={wa} target="_blank" rel="noreferrer">
                 WhatsApp
               </a>
             )}
             {cvUrl && (
-              <a className="btn ghost" href={cvUrl}>
+              <a className="btn ghost" href={cvUrl} target="_blank" rel="noreferrer">
                 Télécharger le CV
               </a>
             )}
@@ -124,23 +146,29 @@ export default async function Home() {
         <div className="stage-inner">
           <span className="stage-tag mono">ALT 2 000 m · PARCOURS</span>
           <h2>Le chemin parcouru</h2>
-          <ol className="timeline">
-            {experiences.docs.map((e) => (
-              <li key={e.id} className="timeline-item">
-                {e.period && <span className="mono muted period">{e.period}</span>}
-                <h3>
-                  {e.title}
-                  {e.current && <span className="badge-current mono">En cours</span>}
-                </h3>
-                <p className="mono org">
-                  {e.organization}
-                  {e.location ? ` · ${e.location}` : ''}
-                </p>
-                {e.description && <p className="muted">{e.description}</p>}
-                <span className="kind mono">{KIND_LABEL[e.kind] ?? e.kind}</span>
-              </li>
-            ))}
-          </ol>
+          {experiences.docs.length > 0 ? (
+            <ol className="timeline">
+              {experiences.docs.map((e) => (
+                <li key={e.id} className="timeline-item">
+                  {e.period && <span className="mono muted period">{e.period}</span>}
+                  <h3>
+                    {e.title}
+                    {e.current && <span className="badge-current mono">En cours</span>}
+                  </h3>
+                  <p className="mono org">
+                    {e.organization}
+                    {e.location ? ` · ${e.location}` : ''}
+                  </p>
+                  {e.description && <p className="muted">{e.description}</p>}
+                  <span className="kind mono">{KIND_LABEL[e.kind] ?? e.kind}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="muted" style={{ marginTop: '1.5rem' }}>
+              Parcours en cours de mise à jour.
+            </p>
+          )}
         </div>
       </section>
 
@@ -149,68 +177,77 @@ export default async function Home() {
         <div className="stage-inner">
           <span className="stage-tag mono">ALT 2 800 m · PAROI TECHNIQUE</span>
           <h2>{settings.wallTitle}</h2>
-          <div className="cards">
-            {projects.docs.map((p) => {
-              const cover = mediaOf(p.cover)
-              return (
-                <article key={p.id} className="card">
-                  {cover?.url && (
-                    <Image
-                      src={cover.url}
-                      alt={p.name}
-                      width={cover.width ?? 1200}
-                      height={cover.height ?? 675}
-                      sizes="(max-width: 700px) 100vw, 320px"
-                      className="card-cover"
-                    />
-                  )}
-                  {p.altitude && <span className="mono muted">▲ {p.altitude}</span>}
-                  <h3>{p.name}</h3>
-                  <p className="muted">{p.summary}</p>
-                  <div className="tags">
-                    {(p.stack ?? []).map((s) => (
-                      <span key={s} className="mono">
-                        {s}
-                      </span>
-                    ))}
-                  </div>
+          {projects.docs.length > 0 ? (
+            <div className="cards">
+              {projects.docs.map((p) => {
+                const cover = mediaOf(p.cover)
+                return (
+                  <article key={p.id} className="card">
+                    {cover?.url && (
+                      <Image
+                        src={cover.url}
+                        alt={cover.alt || p.name}
+                        width={cover.width ?? 1200}
+                        height={cover.height ?? 675}
+                        sizes="(max-width: 700px) 100vw, 320px"
+                        className="card-cover"
+                      />
+                    )}
+                    {p.altitude && <span className="mono muted">▲ {p.altitude}</span>}
+                    <h3>{p.name}</h3>
+                    <p className="muted">{p.summary}</p>
+                    <div className="tags">
+                      {(p.stack ?? []).map((s) => (
+                        <span key={s} className="mono">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
 
-                  {p.slug && (
-                    <Link
-                      className="more mono"
-                      href={`/projets/${p.slug}`}
-                      aria-label={`Voir le détail du projet ${p.name}`}
+                    {p.slug && (
+                      <Link
+                        className="more mono"
+                        href={`/projets/${p.slug}`}
+                        aria-label={`Voir le détail du projet ${p.name}`}
+                      >
+                        Voir le détail →
+                      </Link>
+                    )}
+
+                    <div
+                      style={{ marginTop: '1rem', display: 'flex', gap: '1rem' }}
+                      className="mono"
                     >
-                      Voir le détail →
-                    </Link>
-                  )}
-
-                  <div style={{ marginTop: '1rem', display: 'flex', gap: '1rem' }} className="mono">
-                    {p.repoUrl && (
-                      <a
-                        href={p.repoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`GitHub de ${p.name}`}
-                      >
-                        GitHub
-                      </a>
-                    )}
-                    {p.liveUrl && (
-                      <a
-                        href={p.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Démo de ${p.name}`}
-                      >
-                        Démo
-                      </a>
-                    )}
-                  </div>
-                </article>
-              )
-            })}
-          </div>
+                      {p.repoUrl && (
+                        <a
+                          href={p.repoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`GitHub de ${p.name}`}
+                        >
+                          GitHub
+                        </a>
+                      )}
+                      {p.liveUrl && (
+                        <a
+                          href={p.liveUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Démo de ${p.name}`}
+                        >
+                          Démo
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          ) : (
+            <p className="muted" style={{ marginTop: '1.5rem' }}>
+              Projets à venir très bientôt.
+            </p>
+          )}
         </div>
       </section>
 
@@ -224,14 +261,26 @@ export default async function Home() {
               {settings.summitText}
             </p>
           )}
-          <a className="btn" href={`mailto:${settings.contactEmail}`}>
-            Me contacter
-          </a>
-          {cvUrl && (
-            <a className="btn ghost" href={cvUrl}>
-              Télécharger le CV
-            </a>
-          )}
+          <div className="hero-actions">
+            {settings.contactEmail && (
+              <>
+                <a className="btn" href={`mailto:${settings.contactEmail}`}>
+                  Me contacter
+                </a>
+                <CopyEmailButton email={settings.contactEmail} />
+              </>
+            )}
+            {wa && (
+              <a className="btn ghost" href={wa} target="_blank" rel="noreferrer">
+                WhatsApp
+              </a>
+            )}
+            {cvUrl && (
+              <a className="btn ghost" href={cvUrl} target="_blank" rel="noreferrer">
+                Télécharger le CV
+              </a>
+            )}
+          </div>
           <SocialLinks github={settings.github} linkedin={settings.linkedin} />
         </div>
       </section>

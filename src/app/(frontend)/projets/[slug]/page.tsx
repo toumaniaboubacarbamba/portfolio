@@ -1,54 +1,99 @@
 import { cache } from 'react'
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import type { Media } from '@/payload-types'
 
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Weather } from '@/components/Weather'
+import { ProjectGallery, type GalleryItem } from '@/components/ProjectGallery'
+import { mediaOf } from '@/lib/media'
+import { getSiteSettings, siteUrl } from '@/lib/site'
 
 type Props = { params: Promise<{ slug: string }> }
 
-const mediaOf = (m: unknown): Media | null => (m && typeof m === 'object' ? (m as Media) : null)
+export async function generateStaticParams() {
+  try {
+    const payload = await getPayload({ config })
+    const res = await payload.find({
+      collection: 'projects',
+      where: { published: { equals: true } },
+      limit: 100,
+      depth: 0,
+      select: { slug: true },
+    })
+    return res.docs
+      .filter((doc): doc is typeof doc & { slug: string } => Boolean(doc.slug))
+      .map((doc) => ({ slug: doc.slug }))
+  } catch {
+    return []
+  }
+}
 
 const getProject = cache(async (slug: string) => {
   const payload = await getPayload({ config })
   const res = await payload.find({
     collection: 'projects',
-    where: { slug: { equals: slug } },
+    where: { and: [{ slug: { equals: slug } }, { published: { equals: true } }] },
     limit: 1,
     depth: 2,
   })
-  console.log('[projet] slug demandé :', JSON.stringify(slug), '| trouvés :', res.totalDocs)
-  const doc = res.docs[0]
-  return doc && doc.published !== false ? doc : null
+  return res.docs[0] ?? null
 })
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const project = await getProject(slug)
   if (!project) return {}
+
+  const cover = mediaOf(project.cover)
+  const title = `${project.name} — Toumani`
+
   return {
-    title: `${project.name} — Toumani`,
+    title,
     description: project.summary,
+    alternates: { canonical: `${siteUrl}/projets/${slug}` },
+    openGraph: {
+      title,
+      description: project.summary,
+      url: `${siteUrl}/projets/${slug}`,
+      images: cover?.url ? [cover.url] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: project.summary,
+      images: cover?.url ? [cover.url] : undefined,
+    },
   }
 }
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params
-  const project = await getProject(slug)
+  const [project, settings] = await Promise.all([getProject(slug), getSiteSettings()])
   if (!project) notFound()
 
-  const payload = await getPayload({ config })
-  const settings = await payload.findGlobal({ slug: 'site-settings' })
-
   const cover = mediaOf(project.cover)
+  const galleryItems: GalleryItem[] = (project.gallery ?? []).flatMap((g, idx) => {
+    const img = mediaOf(g.image)
+    if (!img?.url) return []
+    return [
+      {
+        id: g.id ?? `${idx}-${img.url}`,
+        url: img.url,
+        alt: g.caption || img.alt || project.name,
+        caption: g.caption,
+        width: img.width ?? 1200,
+        height: img.height ?? 800,
+      },
+    ]
+  })
 
   return (
-    <main>
+    <main id="main-content">
       <Weather mode={settings.weather ?? 'rain'} />
       <ThemeToggle />
 
@@ -86,7 +131,17 @@ export default async function ProjectPage({ params }: Props) {
           )}
         </div>
 
-        {cover?.url && <img className="detail-cover" src={cover.url} alt={project.name} />}
+        {cover?.url && (
+          <Image
+            className="detail-cover"
+            src={cover.url}
+            alt={cover.alt || project.name}
+            width={cover.width ?? 1400}
+            height={cover.height ?? 800}
+            sizes="(max-width: 800px) 100vw, 760px"
+            priority
+          />
+        )}
 
         {project.content && (
           <div className="prose">
@@ -94,20 +149,7 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         )}
 
-        {(project.gallery ?? []).length > 0 && (
-          <div className="gallery">
-            {(project.gallery ?? []).map((g) => {
-              const img = mediaOf(g.image)
-              if (!img?.url) return null
-              return (
-                <figure key={g.id}>
-                  <img src={img.url} alt={g.caption ?? project.name} loading="lazy" />
-                  {g.caption && <figcaption className="mono muted">{g.caption}</figcaption>}
-                </figure>
-              )
-            })}
-          </div>
-        )}
+        <ProjectGallery items={galleryItems} />
       </article>
     </main>
   )

@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 import { revalidatePath } from 'next/cache'
+import { validateHttpUrl } from '@/lib/validation'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -8,7 +9,7 @@ export const SiteSettings: GlobalConfig = {
   hooks: {
     afterChange: [
       () => {
-        revalidatePath('/')
+        revalidatePath('/', 'layout')
       },
     ],
   },
@@ -96,8 +97,8 @@ export const SiteSettings: GlobalConfig = {
               admin: { description: 'Format international, sans + ni espaces. Ex : 225XXXXXXXXXX' },
             },
             { name: 'cv', type: 'upload', relationTo: 'media', label: 'CV (PDF)' },
-            { name: 'github', type: 'text', label: 'GitHub' },
-            { name: 'linkedin', type: 'text', label: 'LinkedIn' },
+            { name: 'github', type: 'text', label: 'GitHub', validate: validateHttpUrl },
+            { name: 'linkedin', type: 'text', label: 'LinkedIn', validate: validateHttpUrl },
           ],
         },
         {

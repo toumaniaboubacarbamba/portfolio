@@ -1,20 +1,20 @@
-import { test, expect, Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 
 test.describe('Frontend', () => {
-  let page: Page
-
-  test.beforeAll(async ({ browser }, testInfo) => {
-    const context = await browser.newContext()
-    page = await context.newPage()
-  })
-
-  test('can go on homepage', async ({ page }) => {
+  test('renders portfolio homepage sections and theme toggle', async ({ page }) => {
     await page.goto('http://localhost:3000')
 
-    await expect(page).toHaveTitle(/Payload Blank Template/)
+    await expect(page).toHaveTitle(/Toumani/i)
+    await expect(page.locator('#camp h1')).toBeVisible()
+    await expect(page.locator('#parcours')).toBeVisible()
+    await expect(page.locator('#paroi')).toBeVisible()
+    await expect(page.locator('#sommet')).toBeVisible()
 
-    const heading = page.locator('h1').first()
-
-    await expect(heading).toHaveText('Welcome to your new project.')
+    const themeButton = page.getByRole('button', { name: /basculer jour \/ nuit/i })
+    await expect(themeButton).toBeVisible()
+    const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme)
+    await themeButton.click()
+    const nextTheme = await page.evaluate(() => document.documentElement.dataset.theme)
+    expect(nextTheme).not.toBe(initialTheme)
   })
 })

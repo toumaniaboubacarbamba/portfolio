@@ -5,6 +5,7 @@ import type {
   CollectionConfig,
 } from 'payload'
 import { revalidatePath } from 'next/cache'
+import { validateHttpUrl } from '@/lib/validation'
 
 const slugify = (s: string) =>
   s
@@ -19,9 +20,12 @@ const ensureSlug: CollectionBeforeValidateHook = ({ data }) => {
   return data
 }
 
-const refresh: CollectionAfterChangeHook = ({ doc }) => {
+const refresh: CollectionAfterChangeHook = ({ doc, previousDoc }) => {
   revalidatePath('/')
   if (doc?.slug) revalidatePath(`/projets/${doc.slug}`)
+  if (previousDoc?.slug && previousDoc.slug !== doc?.slug) {
+    revalidatePath(`/projets/${previousDoc.slug}`)
+  }
   return doc
 }
 
@@ -87,8 +91,8 @@ export const Projects: CollectionConfig = {
         { name: 'caption', type: 'text', label: 'Légende' },
       ],
     },
-    { name: 'repoUrl', type: 'text', label: 'Lien GitHub' },
-    { name: 'liveUrl', type: 'text', label: 'Lien du site / démo' },
+    { name: 'repoUrl', type: 'text', label: 'Lien GitHub', validate: validateHttpUrl },
+    { name: 'liveUrl', type: 'text', label: 'Lien du site / démo', validate: validateHttpUrl },
     {
       name: 'order',
       type: 'number',

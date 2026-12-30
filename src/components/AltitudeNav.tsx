@@ -45,7 +45,11 @@ export function AltitudeNav() {
       <ol>
         {STAGES.map((s) => (
           <li key={s.id}>
-            <a href={`#${s.id}`} aria-current={active === s.id} className="mono">
+            <a
+              href={`#${s.id}`}
+              aria-current={active === s.id ? 'location' : undefined}
+              className="mono"
+            >
               {s.label}
               <small>{s.sub}</small>
             </a>

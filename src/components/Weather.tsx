@@ -10,15 +10,49 @@ export function Weather({ mode = 'rain' }: { mode?: Mode }) {
     if (mode === 'none') return
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    const canvas = ref.current!
-    const ctx = canvas.getContext('2d')!
+    const canvas = ref.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+
     let w = 0
     let h = 0
     let raf = 0
 
+    // --- Pluie : traits fins qui tombent en biais ---
+    const rainCount = Math.min(90, Math.floor(innerWidth / 10))
+    const drops = Array.from({ length: rainCount }, () => ({
+      x: Math.random() * (innerWidth + 100),
+      y: Math.random() * innerHeight,
+      len: Math.random() * 12 + 10,
+      speed: Math.random() * 7 + 9,
+    }))
+
+    // --- Harmattan : poussière en suspension qui dérive ---
+    const dustCount = Math.min(60, Math.floor(innerWidth / 14))
+    const dust = Array.from({ length: dustCount }, () => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: Math.random() * 1.6 + 0.5,
+      speed: Math.random() * 0.6 + 0.3,
+      phase: Math.random() * Math.PI * 2,
+      alpha: Math.random() * 0.5 + 0.3,
+    }))
+
     const resize = () => {
-      w = canvas.width = innerWidth
-      h = canvas.height = innerHeight
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      w = innerWidth
+      h = innerHeight
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(h * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      for (const d of drops) {
+        if (d.x > w + 100) d.x = Math.random() * (w + 100)
+        if (d.y > h) d.y = Math.random() * h
+      }
+      for (const p of dust) {
+        if (p.x > w) p.x = Math.random() * w
+        if (p.y > h) p.y = Math.random() * h
+      }
     }
     resize()
     addEventListener('resize', resize)
@@ -31,26 +65,6 @@ export function Weather({ mode = 'rain' }: { mode?: Mode }) {
       color = getColor()
     })
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-
-    // --- Pluie : traits fins qui tombent en biais ---
-    const rainCount = Math.min(90, Math.floor(innerWidth / 10))
-    const drops = Array.from({ length: rainCount }, () => ({
-      x: Math.random() * (w + 100),
-      y: Math.random() * h,
-      len: Math.random() * 12 + 10,
-      speed: Math.random() * 7 + 9,
-    }))
-
-    // --- Harmattan : poussière en suspension qui dérive ---
-    const dustCount = Math.min(60, Math.floor(innerWidth / 14))
-    const dust = Array.from({ length: dustCount }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: Math.random() * 1.6 + 0.5,
-      speed: Math.random() * 0.6 + 0.3,
-      phase: Math.random() * Math.PI * 2,
-      alpha: Math.random() * 0.5 + 0.3,
-    }))
 
     let last = 0
     const tick = (t: number) => {
@@ -91,11 +105,31 @@ export function Weather({ mode = 'rain' }: { mode?: Mode }) {
         ctx.globalAlpha = 1
       }
     }
-    raf = requestAnimationFrame(tick)
+
+    const start = () => {
+      if (!raf && !document.hidden) {
+        last = 0
+        raf = requestAnimationFrame(tick)
+      }
+    }
+    const stop = () => {
+      if (raf) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+    }
+    const onVisibilityChange = () => {
+      if (document.hidden) stop()
+      else start()
+    }
+
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    start()
 
     return () => {
-      cancelAnimationFrame(raf)
+      stop()
       removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       obs.disconnect()
     }
   }, [mode])
