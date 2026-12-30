@@ -24,7 +24,7 @@ export const SiteSettings: GlobalConfig = {
               name: 'coordinates',
               type: 'text',
               defaultValue: '7°24′N 7°33′W',
-              label: 'Coordonnées (fictives)',
+              label: 'Coordonnées (Man, Tonkpi)',
             },
             {
               name: 'heroTitle',

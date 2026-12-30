@@ -30,10 +30,10 @@ export function ThemeToggle() {
       type="button"
       className="theme-toggle"
       onClick={toggle}
-      aria-label="Basculer jour / nuit"
+      aria-label="Basculer crépuscule / nuit"
       aria-pressed={theme === 'night'}
     >
-      {theme === 'day' ? '☾ NUIT' : '☀ AUBE'}
+      {theme === 'day' ? '☾ NUIT' : '☀ CRÉPUSCULE'}
     </button>
   )
 }

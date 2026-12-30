@@ -9,12 +9,14 @@
   --accent: #e8884a;
   --link: #9a4a17;
   --border: #d3cfc2;
-  --ridge: #a9bdb0;
-  --ridge-far: #cfd9d0;
+  --ridge: #1f4635;
+  --ridge-mid: #4e735c;
+  --ridge-far: #c6b1a0;
+  --mist-tint: #f4c69a;
   --rain: rgba(70, 100, 120, 0.5);
   --dust: rgba(176, 128, 70, 0.55);
   --haze: linear-gradient(180deg, rgba(222, 180, 120, 0.38), rgba(222, 180, 120, 0.12));
-  --sky: linear-gradient(180deg, #f7cfa3 0%, #f6e3cc 35%, #f3f1ea 80%);
+  --sky: linear-gradient(180deg, #ead8d2 0%, #f4c8a2 38%, #efa876 70%, #f3ece2 98%);
 }
 
 :root[data-theme="night"] {
@@ -27,8 +29,10 @@
   --accent: #f2c46d;
   --link: #f2c46d;
   --border: #1f2c46;
-  --ridge: #16233a;
-  --ridge-far: #101a2d;
+  --ridge: #0e1a2b;
+  --ridge-mid: #16253d;
+  --ridge-far: #1f314e;
+  --mist-tint: #3a5278;
   --rain: rgba(170, 200, 230, 0.55);
   --dust: rgba(200, 160, 110, 0.45);
   --haze: linear-gradient(180deg, rgba(120, 90, 60, 0.18), rgba(120, 90, 60, 0.05));
@@ -70,15 +74,15 @@ h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
 .hero { overflow: hidden; }
 
 .mist {
-  position: absolute; inset: auto 0 0 0; height: 40%;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 85%, white));
+  position: absolute; inset: auto 0 0 0; height: 34%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--mist-tint) 42%, transparent));
   pointer-events: none;
   animation: drift 18s ease-in-out infinite alternate;
 }
-:root[data-theme="night"] .mist { opacity: 0.15; }
+:root[data-theme="night"] .mist { opacity: 0.25; }
 @keyframes drift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
 
-.ridge { display: block; width: 100%; height: 90px; position: absolute; bottom: -1px; left: 0; pointer-events: none; }
+.ridge { display: block; width: 100%; height: clamp(110px, 18vw, 200px); position: absolute; bottom: -1px; left: 0; pointer-events: none; }
 
 .weather { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 .haze {
@@ -236,12 +240,16 @@ h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
   padding: 0.1rem 0.5rem; color: var(--text-muted);
 }
 
-/* --- Ciel : deux couches qui se fondent --- */
+/* --- Ciel : crépuscule sur Man / nuit étoilée --- */
 .sky {
   position: absolute; inset: 0; pointer-events: none;
   transition: opacity 1s ease;
 }
-.sky-day { background: linear-gradient(180deg, #f7cfa3 0%, #f6e3cc 35%, #f3f1ea 80%); }
+.sky-day {
+  background:
+    radial-gradient(circle at 72% 60%, rgba(235, 114, 58, 0.52) 0%, rgba(244, 168, 98, 0.26) 30%, transparent 62%),
+    linear-gradient(180deg, #ead8d2 0%, #f4c8a2 38%, #efa876 70%, #f3ece2 98%);
+}
 .sky-night {
   background:
     radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
@@ -258,19 +266,21 @@ h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
 :root:not([data-theme]) .sky-night { opacity: 0; }
 :root[data-theme="night"] .sky-day { opacity: 0; }
 
-/* --- Soleil et lune : l'un se couche, l'autre se lève --- */
+/* --- Soleil couchant derrière la Dent de Man & lune --- */
 .sun, .moon {
-  position: absolute; left: 70%; top: 14%;
-  width: clamp(70px, 10vw, 120px); aspect-ratio: 1; border-radius: 50%;
+  position: absolute; left: 72%;
+  width: clamp(76px, 11vw, 130px); aspect-ratio: 1; border-radius: 50%;
   pointer-events: none; will-change: transform;
   transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .sun {
-  background: radial-gradient(circle at 35% 35%, #fff3d6, #ffb869 60%, #e8884a);
-  box-shadow: 0 0 80px 30px rgba(255, 170, 90, 0.45);
-  translate: 0 calc(var(--py, 0) * 0.3px);
+  top: 44%;
+  background: radial-gradient(circle at 38% 35%, #fff0c8, #f49342 58%, #d95834);
+  box-shadow: 0 0 95px 36px rgba(226, 98, 52, 0.42);
+  translate: 0 calc(var(--py, 0) * 0.26px);
 }
 .moon {
+  top: 14%;
   background: radial-gradient(circle at 35% 35%, #f4f7ff, #d5ddee 70%);
   box-shadow: inset -14px -6px 0 0 #b9c4dc, 0 0 60px 12px rgba(180, 200, 255, 0.25);
   translate: 0 calc(var(--py, 0) * 0.3px);
@@ -278,12 +288,13 @@ h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
 
 :root[data-theme="day"] .sun, :root:not([data-theme]) .sun { transform: translateY(0); }
 :root[data-theme="day"] .moon, :root:not([data-theme]) .moon { transform: translateY(90vh); }
-:root[data-theme="night"] .sun { transform: translateY(90vh); }
+:root[data-theme="night"] .sun { transform: translateY(70vh); }
 :root[data-theme="night"] .moon { transform: translateY(0); }
 
-/* --- Parallaxe des crêtes --- */
-.ridge-far { transform: translate3d(0, calc(var(--py, 0) * 0.12px), 0); }
-.ridge-near { transform: translate3d(0, calc(var(--py, 0) * 0.04px), 0); }
+/* --- Parallaxe des 18 montagnes --- */
+.ridge-far { transform: translate3d(0, calc(var(--py, 0) * 0.14px), 0); }
+.ridge-mid { transform: translate3d(0, calc(var(--py, 0) * 0.08px), 0); }
+.ridge-near { transform: translate3d(0, calc(var(--py, 0) * 0.03px), 0); }
 
 .period { display: block; }
 .period::first-letter { text-transform: uppercase; }
@@ -309,8 +320,10 @@ h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
     --accent: #f2c46d;
     --link: #f2c46d;
     --border: #1f2c46;
-    --ridge: #16233a;
-    --ridge-far: #101a2d;
+    --ridge: #0e1a2b;
+    --ridge-mid: #16253d;
+    --ridge-far: #1f314e;
+    --mist-tint: #3a5278;
     --rain: rgba(170, 200, 230, 0.55);
     --dust: rgba(200, 160, 110, 0.45);
     --haze: linear-gradient(180deg, rgba(120, 90, 60, 0.18), rgba(120, 90, 60, 0.05));
@@ -442,3 +455,24 @@ button:focus-visible {
 .lightbox-prev { left: 0.75rem; }
 .lightbox-next { right: 0.75rem; }
 .lightbox-caption { text-align: center; }
+
+/* --- Courbes de niveau topographiques (Tonkpi) --- */
+.topo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='320' viewBox='0 0 480 320'%3E%3Cg fill='none' stroke='%231f4d3a' stroke-width='1'%3E%3Cpath d='M-20 80 C 60 30, 140 130, 240 70 C 340 10, 420 110, 500 60'/%3E%3Cpath d='M-20 140 C 70 90, 160 190, 260 130 C 360 70, 430 170, 500 120'/%3E%3Cpath d='M-20 210 C 80 160, 150 250, 250 200 C 350 150, 420 240, 500 190'/%3E%3Cpath d='M-20 275 C 90 235, 170 305, 270 265 C 370 225, 430 295, 500 255'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 480px 320px;
+}
+:root[data-theme="night"] .topo::before {
+  opacity: 0.09;
+  filter: invert(1) hue-rotate(150deg);
+}
+
+.origin-note {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}

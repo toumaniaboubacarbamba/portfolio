@@ -65,7 +65,7 @@ export const Projects: CollectionConfig = {
       name: 'altitude',
       type: 'text',
       label: 'Altitude affichée',
-      admin: { description: 'Ex : 2 450 m' },
+      admin: { description: 'Ex : 881 m' },
     },
     {
       name: 'role',

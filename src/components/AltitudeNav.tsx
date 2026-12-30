@@ -2,14 +2,14 @@
 import { useEffect, useState } from 'react'
 
 export const STAGES = [
-  { id: 'camp', label: 'Camp de base', sub: 'Présentation & Stack' },
-  { id: 'parcours', label: 'Parcours', sub: 'Formation & stages' },
-  { id: 'paroi', label: 'Paroi technique', sub: 'Projets complexes' },
-  { id: 'sommet', label: 'Sommet', sub: 'Contact & CV' },
+  { id: 'camp', label: 'Camp de base', sub: 'Man · 330 m' },
+  { id: 'parcours', label: 'Parcours', sub: 'Sentiers · 550 m' },
+  { id: 'paroi', label: 'Dent de Man', sub: 'Projets · 881 m' },
+  { id: 'sommet', label: 'Mont Tonkpi', sub: 'Contact · 1 189 m' },
 ]
 
-const MIN_ALT = 1200
-const MAX_ALT = 4200
+const MIN_ALT = 330
+const MAX_ALT = 1189
 
 export function AltitudeNav() {
   const [active, setActive] = useState(STAGES[0].id)

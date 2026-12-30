@@ -10,7 +10,7 @@ test.describe('Frontend', () => {
     await expect(page.locator('#paroi')).toBeVisible()
     await expect(page.locator('#sommet')).toBeVisible()
 
-    const themeButton = page.getByRole('button', { name: /basculer jour \/ nuit/i })
+    const themeButton = page.getByRole('button', { name: /basculer crépuscule \/ nuit/i })
     await expect(themeButton).toBeVisible()
     const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme)
     await themeButton.click()

@@ -6,7 +6,7 @@ export default function NotFound() {
     <main id="main-content" className="status-page">
       <ThemeToggle />
       <div className="stage-inner">
-        <span className="stage-tag mono">ALT 0 m · HORS SENTIER · 404</span>
+        <span className="stage-tag mono">ALT 330 m · HORS SENTIER · 404</span>
         <h1>Page introuvable</h1>
         <p className="muted" style={{ maxWidth: 480, marginTop: '1rem' }}>
           Ce sentier ne mène nulle part. Revenez au camp de base pour reprendre l’ascension.

@@ -80,10 +80,9 @@ export default async function Home() {
       {/* CAMP DE BASE */}
       <section id="camp" className="stage hero">
         <Sky />
-        <div className="mist" />
         <div className="stage-inner">
           <span className="stage-tag mono">
-            {settings.coordinates} · ALT 1 200 m · CAMP DE BASE
+            {settings.coordinates} · ALT 330 m · MAN · CAMP DE BASE
           </span>
           <h1 style={{ whiteSpace: 'pre-line' }}>{settings.heroTitle}</h1>
           {settings.heroSubtitle && (
@@ -120,8 +119,10 @@ export default async function Home() {
             )}
           </div>
         </div>
-        <Ridge far />
-        <Ridge />
+        <Ridge layer="far" />
+        <div className="mist" aria-hidden />
+        <Ridge layer="mid" />
+        <Ridge layer="near" />
       </section>
 
       {/* PRÉSENTATION & STACK (fait partie du camp de base) */}
@@ -142,9 +143,9 @@ export default async function Home() {
       </section>
 
       {/* PARCOURS */}
-      <section id="parcours" className="stage">
+      <section id="parcours" className="stage topo">
         <div className="stage-inner">
-          <span className="stage-tag mono">ALT 2 000 m · PARCOURS</span>
+          <span className="stage-tag mono">ALT 550 m · LES SENTIERS · PARCOURS</span>
           <h2>Le chemin parcouru</h2>
           {experiences.docs.length > 0 ? (
             <ol className="timeline">
@@ -173,9 +174,9 @@ export default async function Home() {
       </section>
 
       {/* PAROI TECHNIQUE */}
-      <section id="paroi" className="stage">
+      <section id="paroi" className="stage topo">
         <div className="stage-inner">
-          <span className="stage-tag mono">ALT 2 800 m · PAROI TECHNIQUE</span>
+          <span className="stage-tag mono">ALT 881 m · DENT DE MAN · PAROI TECHNIQUE</span>
           <h2>{settings.wallTitle}</h2>
           {projects.docs.length > 0 ? (
             <div className="cards">
@@ -254,7 +255,7 @@ export default async function Home() {
       {/* SOMMET */}
       <section id="sommet" className="stage">
         <div className="stage-inner">
-          <span className="stage-tag mono">ALT 4 200 m · SOMMET</span>
+          <span className="stage-tag mono">ALT 1 189 m · MONT TONKPI · SOMMET</span>
           <h2>{settings.summitTitle}</h2>
           {settings.summitText && (
             <p className="muted" style={{ marginTop: '1rem' }}>
@@ -282,6 +283,10 @@ export default async function Home() {
             )}
           </div>
           <SocialLinks github={settings.github} linkedin={settings.linkedin} />
+          <p className="origin-note mono muted">
+            Inspiré par Man, la ville aux 18 montagnes · Tonkpi
+            {settings.coordinates ? ` · ${settings.coordinates}` : ''}
+          </p>
         </div>
       </section>
     </main>

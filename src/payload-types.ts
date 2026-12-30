@@ -201,7 +201,7 @@ export interface Project {
   slug?: string | null;
   summary: string;
   /**
-   * Ex : 2 450 m
+   * Ex : 881 m
    */
   altitude?: string | null;
   /**
