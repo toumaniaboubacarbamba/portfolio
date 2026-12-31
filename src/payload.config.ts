@@ -18,9 +18,19 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     user: Users.slug,
+    meta: {
+      titleSuffix: ' — Hawkeye',
+    },
     importMap: {
       baseDir: path.resolve(dirname),
       importMapFile: path.resolve(dirname, 'app/(payload)/hawkeye/importMap.js'),
+    },
+    components: {
+      graphics: {
+        Logo: './components/admin/Logo#HawkeyeLogo',
+        Icon: './components/admin/Icon#HawkeyeIcon',
+      },
+      beforeDashboard: ['./components/admin/DashboardBanner#DashboardBanner'],
     },
   },
   routes: {

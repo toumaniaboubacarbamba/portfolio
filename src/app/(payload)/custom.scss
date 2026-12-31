@@ -1,0 +1,242 @@
+/* ==========================================================================
+   Hawkeye Admin Theme — Man, la ville aux 18 montagnes (Crépuscule & Nuit)
+   ========================================================================== */
+
+:root {
+  --style-radius-s: 6px;
+  --style-radius-m: 10px;
+  --style-radius-l: 14px;
+
+  /* Mode clair : pierre / brume mat du Tonkpi (reposant pour les yeux) */
+  --theme-bg: #e7e5df;
+  --theme-input-bg: #eeece6;
+  --theme-text: #1b2722;
+  --theme-border-color: #cbc7be;
+
+  --theme-elevation-0: #e7e5df;
+  --theme-elevation-50: #dfddd6;
+  --theme-elevation-100: #d6d3cb;
+  --theme-elevation-150: #c8c4ba;
+  --theme-elevation-200: #b9b4a9;
+  --theme-elevation-250: #a8a499;
+  --theme-elevation-300: #969388;
+  --theme-elevation-400: #777b74;
+  --theme-elevation-500: #5f6861;
+  --theme-elevation-600: #4c5952;
+  --theme-elevation-700: #37453e;
+  --theme-elevation-800: #1b2722;
+  --theme-elevation-900: #14231b;
+  --theme-elevation-1000: #0e1a14;
+
+  --hawkeye-accent: #244b3c;
+  --hawkeye-accent-hover: #1b3a2e;
+  --hawkeye-accent-text: #f3f1ea;
+  --hawkeye-warm: #b56537;
+  --hawkeye-ridge: rgba(36, 75, 60, 0.14);
+}
+
+html[data-theme='dark'] {
+  /* Mode sombre : nuit étoilée sur le Mont Tonkpi */
+  --theme-bg: #0b1220;
+  --theme-input-bg: #0f1829;
+  --theme-text: #e6ecf5;
+  --theme-border-color: #1f2c46;
+
+  --theme-elevation-0: #0b1220;
+  --theme-elevation-50: #121b2e;
+  --theme-elevation-100: #17233a;
+  --theme-elevation-150: #1f2c46;
+  --theme-elevation-200: #283856;
+  --theme-elevation-250: #344769;
+  --theme-elevation-300: #43587c;
+  --theme-elevation-400: #667996;
+  --theme-elevation-500: #7d90ac;
+  --theme-elevation-600: #8fa0b8;
+  --theme-elevation-700: #b2c0d4;
+  --theme-elevation-800: #e6ecf5;
+  --theme-elevation-900: #f2f6fc;
+  --theme-elevation-1000: #ffffff;
+
+  --hawkeye-accent: #f2c46d;
+  --hawkeye-accent-hover: #f7d288;
+  --hawkeye-accent-text: #0b1220;
+  --hawkeye-warm: #f2c46d;
+  --hawkeye-ridge: rgba(111, 179, 138, 0.12);
+}
+
+/* --- Boutons primaires & cartes --- */
+.btn--style-primary {
+  background: var(--hawkeye-accent);
+  color: var(--hawkeye-accent-text);
+  border-color: var(--hawkeye-accent);
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn--style-primary:hover:not(:disabled) {
+  background: var(--hawkeye-accent-hover);
+  border-color: var(--hawkeye-accent-hover);
+}
+
+.card {
+  border-radius: var(--style-radius-l);
+  border: 1px solid var(--theme-elevation-150);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--hawkeye-warm);
+  transform: translateY(-2px);
+}
+
+/* --- Page de connexion Hawkeye --- */
+.login {
+  background:
+    radial-gradient(circle at 75% 25%, rgba(212, 136, 88, 0.14), transparent 50%),
+    var(--theme-bg);
+}
+
+.login__wrap {
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-l);
+  padding: 2.25rem 2rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme='dark'] .login__wrap {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* --- Logo (login) & Icône (sidebar) --- */
+.hawkeye-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.hawkeye-logo__mark {
+  width: 140px;
+  height: 44px;
+  color: var(--hawkeye-accent);
+}
+
+.hawkeye-logo__mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hawkeye-logo__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.hawkeye-logo__name {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--theme-text);
+}
+
+.hawkeye-logo__sub {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--hawkeye-warm);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.hawkeye-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--hawkeye-accent);
+}
+
+/* --- Bandeau d'accueil du Dashboard --- */
+.hawkeye-banner {
+  position: relative;
+  overflow: hidden;
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-l);
+  padding: 1.75rem 1.75rem 1.65rem;
+  margin-bottom: 2rem;
+}
+
+.hawkeye-banner__ridge {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 84px;
+  color: var(--hawkeye-ridge);
+  pointer-events: none;
+}
+
+.hawkeye-banner__content {
+  position: relative;
+  z-index: 1;
+}
+
+.hawkeye-banner__tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--hawkeye-warm);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  margin-bottom: 0.45rem;
+}
+
+.hawkeye-banner__title {
+  margin: 0;
+  font-size: 1.55rem;
+  line-height: 1.15;
+  color: var(--theme-text);
+}
+
+.hawkeye-banner__desc {
+  margin: 0.45rem 0 1.25rem;
+  color: var(--theme-elevation-600);
+  max-width: 540px;
+}
+
+.hawkeye-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.hawkeye-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--theme-elevation-200);
+  background: var(--theme-elevation-0);
+  color: var(--theme-text);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.hawkeye-pill:hover {
+  border-color: var(--hawkeye-warm);
+  transform: translateY(-1px);
+}
+
+.hawkeye-pill--primary {
+  background: var(--hawkeye-accent);
+  border-color: var(--hawkeye-accent);
+  color: var(--hawkeye-accent-text);
+  font-weight: 600;
+}
+
+.hawkeye-pill--primary:hover {
+  background: var(--hawkeye-accent-hover);
+  border-color: var(--hawkeye-accent-hover);
+}
