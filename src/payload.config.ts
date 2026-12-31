@@ -18,7 +18,16 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     user: Users.slug,
-    importMap: { baseDir: path.resolve(dirname) },
+    importMap: {
+      baseDir: path.resolve(dirname),
+      importMapFile: path.resolve(dirname, 'app/(payload)/hawkeye/importMap.js'),
+    },
+  },
+  routes: {
+    admin: '/hawkeye',
+  },
+  graphQL: {
+    disablePlaygroundInProduction: true,
   },
   collections: [Users, Media, Projects, Experiences],
   globals: [SiteSettings],
