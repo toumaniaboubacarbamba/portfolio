@@ -2,10 +2,10 @@
 import { useEffect, useState } from 'react'
 
 export const STAGES = [
-  { id: 'camp', label: 'Camp de base', sub: 'Man · 330 m' },
-  { id: 'parcours', label: 'Parcours', sub: 'Sentiers · 550 m' },
-  { id: 'paroi', label: 'Dent de Man', sub: 'Projets · 881 m' },
-  { id: 'sommet', label: 'Mont Tonkpi', sub: 'Contact · 1 189 m' },
+  { id: 'camp', label: 'Camp de base', short: 'Man', sub: 'Man · 330 m' },
+  { id: 'parcours', label: 'Parcours', short: 'Parcours', sub: 'Sentiers · 550 m' },
+  { id: 'paroi', label: 'Dent de Man', short: 'Projets', sub: 'Projets · 881 m' },
+  { id: 'sommet', label: 'Mont Tonkpi', short: 'Contact', sub: 'Contact · 1 189 m' },
 ]
 
 const MIN_ALT = 330
@@ -50,7 +50,8 @@ export function AltitudeNav() {
               aria-current={active === s.id ? 'location' : undefined}
               className="mono"
             >
-              {s.label}
+              <span className="altnav-full">{s.label}</span>
+              <span className="altnav-short">{s.short}</span>
               <small>{s.sub}</small>
             </a>
           </li>

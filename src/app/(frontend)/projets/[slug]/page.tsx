@@ -1,6 +1,5 @@
 import { cache } from 'react'
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
@@ -9,6 +8,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Weather } from '@/components/Weather'
+import { ProjectCover } from '@/components/ProjectCover'
 import { ProjectGallery, type GalleryItem } from '@/components/ProjectGallery'
 import { mediaOf } from '@/lib/media'
 import { getSiteSettings, siteUrl } from '@/lib/site'
@@ -131,17 +131,16 @@ export default async function ProjectPage({ params }: Props) {
           )}
         </div>
 
-        {cover?.url && (
-          <Image
-            className="detail-cover"
-            src={cover.url}
-            alt={cover.alt || project.name}
-            width={cover.width ?? 1400}
-            height={cover.height ?? 800}
-            sizes="(max-width: 800px) 100vw, 760px"
-            priority
-          />
-        )}
+        <ProjectCover
+          variant="detail"
+          src={cover?.url}
+          alt={cover?.alt || project.name}
+          name={project.name}
+          width={cover?.width ?? 1400}
+          height={cover?.height ?? 800}
+          sizes="(max-width: 800px) 100vw, 760px"
+          priority
+        />
 
         {project.content && (
           <div className="prose">

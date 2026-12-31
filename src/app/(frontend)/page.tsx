@@ -1,6 +1,5 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import Image from 'next/image'
 import Link from 'next/link'
 
 import { AltitudeNav } from '@/components/AltitudeNav'
@@ -11,6 +10,7 @@ import { SocialLinks } from '@/components/SocialLinks'
 import { Sky } from '@/components/Sky'
 import { Parallax } from '@/components/Parallax'
 import { CopyEmailButton } from '@/components/CopyEmailButton'
+import { ProjectCover } from '@/components/ProjectCover'
 import { mediaOf, mediaUrl } from '@/lib/media'
 import { getSiteSettings, siteUrl } from '@/lib/site'
 
@@ -184,16 +184,15 @@ export default async function Home() {
                 const cover = mediaOf(p.cover)
                 return (
                   <article key={p.id} className="card">
-                    {cover?.url && (
-                      <Image
-                        src={cover.url}
-                        alt={cover.alt || p.name}
-                        width={cover.width ?? 1200}
-                        height={cover.height ?? 675}
-                        sizes="(max-width: 700px) 100vw, 320px"
-                        className="card-cover"
-                      />
-                    )}
+                    <ProjectCover
+                      src={cover?.url}
+                      alt={cover?.alt || p.name}
+                      name={p.name}
+                      altitude={p.altitude}
+                      width={cover?.width ?? 1200}
+                      height={cover?.height ?? 675}
+                      sizes="(max-width: 700px) 100vw, 320px"
+                    />
                     {p.altitude && <span className="mono muted">▲ {p.altitude}</span>}
                     <h3>{p.name}</h3>
                     <p className="muted">{p.summary}</p>
@@ -205,39 +204,40 @@ export default async function Home() {
                       ))}
                     </div>
 
-                    {p.slug && (
-                      <Link
-                        className="more mono"
-                        href={`/projets/${p.slug}`}
-                        aria-label={`Voir le détail du projet ${p.name}`}
-                      >
-                        Voir le détail →
-                      </Link>
-                    )}
-
-                    <div
-                      style={{ marginTop: '1rem', display: 'flex', gap: '1rem' }}
-                      className="mono"
-                    >
-                      {p.repoUrl && (
-                        <a
-                          href={p.repoUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label={`GitHub de ${p.name}`}
+                    <div className="card-footer">
+                      {p.slug && (
+                        <Link
+                          className="more mono"
+                          href={`/projets/${p.slug}`}
+                          aria-label={`Voir le détail du projet ${p.name}`}
                         >
-                          GitHub
-                        </a>
+                          Voir le détail →
+                        </Link>
                       )}
-                      {p.liveUrl && (
-                        <a
-                          href={p.liveUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label={`Démo de ${p.name}`}
-                        >
-                          Démo
-                        </a>
+
+                      {(p.repoUrl || p.liveUrl) && (
+                        <div className="card-links mono">
+                          {p.repoUrl && (
+                            <a
+                              href={p.repoUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`GitHub de ${p.name}`}
+                            >
+                              GitHub
+                            </a>
+                          )}
+                          {p.liveUrl && (
+                            <a
+                              href={p.liveUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`Démo de ${p.name}`}
+                            >
+                              Démo
+                            </a>
+                          )}
+                        </div>
                       )}
                     </div>
                   </article>

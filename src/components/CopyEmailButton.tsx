@@ -40,7 +40,7 @@ export function CopyEmailButton({ email }: Props) {
       type="button"
       className="btn ghost"
       onClick={copy}
-      aria-label={`Copier l'adresse ${email}`}
+      aria-label={copied ? 'Adresse email copiée dans le presse-papiers' : `Copier l’adresse ${email}`}
       aria-live="polite"
     >
       {copied ? 'Email copié ✓' : 'Copier l’email'}
